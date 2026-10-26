@@ -789,6 +789,22 @@ internal static class Native
     [DllImport("user32.dll")]
     public static extern int SetWindowLong(IntPtr hWnd, int index, int value);
 
+    [DllImport("user32.dll")]
+    public static extern short GetAsyncKeyState(int virtualKey);
+
+    [DllImport("user32.dll")]
+    public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint flags);
+
+    public static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
+    public const uint SWP_NOSIZE = 0x0001;
+    public const uint SWP_NOMOVE = 0x0002;
+    public const uint SWP_NOACTIVATE = 0x0010;
+    public const uint SWP_SHOWWINDOW = 0x0040;
+
+    // Affiche la fenêtre au-dessus de tout (même d'une application en plein écran), sans lui donner le focus
+    public static void ShowTopmost(IntPtr hwnd) =>
+        SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+
     public static string GetText(IntPtr hwnd)
     {
         int length = GetWindowTextLength(hwnd);
@@ -1082,8 +1098,6 @@ internal static class NotificationBadges
     [DllImport("winsqlite3.dll", CallingConvention = CallingConvention.Cdecl)]
     private static extern int sqlite3_column_bytes(IntPtr statement, int column);
 
-    private static string _stamp = "";
-    private static Dictionary<string, string>? _cache;
     private static bool _summaryLogged;
 
     // Renvoie, pour chaque application (identifiant AUMID), la valeur de sa pastille ("3", "newMessage"...)
@@ -1101,9 +1115,6 @@ internal static class NotificationBadges
             return null;
         }
 
-        string stamp = StampOf(source) + "|" + StampOf(source + "-wal");
-        if (stamp == _stamp && _cache != null) return _cache;
-
         string temp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "BarShift-wpn-" + Guid.NewGuid().ToString("N"));
         try
         {
@@ -1111,7 +1122,7 @@ internal static class NotificationBadges
             string copy = System.IO.Path.Combine(temp, "wpndatabase.db");
 
             // On lit une copie : la base d'origine est utilisée en permanence par Windows
-            foreach (string suffix in new[] { "", "-wal", "-shm" })
+            foreach (string suffix in new[] { "", "-wal" })
             {
                 string from = source + suffix;
                 if (!File.Exists(from)) continue;
@@ -1121,13 +1132,7 @@ internal static class NotificationBadges
                 input.CopyTo(output);
             }
 
-            Dictionary<string, string>? badges = QueryBadges(copy, out error);
-            if (badges != null)
-            {
-                _stamp = stamp;
-                _cache = badges;
-            }
-            return badges;
+            return QueryBadges(copy, out error);
         }
         catch (Exception ex)
         {
@@ -1139,9 +1144,6 @@ internal static class NotificationBadges
             try { Directory.Delete(temp, true); } catch { /* fichier encore utilisé : sans importance */ }
         }
     }
-
-    private static string StampOf(string path) =>
-        File.Exists(path) ? File.GetLastWriteTimeUtc(path).Ticks + ":" + new FileInfo(path).Length : "-";
 
     private static Dictionary<string, string>? QueryBadges(string path, out string error)
     {
@@ -2076,12 +2078,16 @@ public partial class MainWindow : Window
         IntPtr foreground = Native.GetForegroundWindow();
         LogFullscreenState(foreground, self);
 
-        bool shouldHide = _config.HideInFullscreen
+        // Touche Windows pressée, ou menu Démarrer / recherche ouvert : la barre reste visible
+        bool forceShow = DateTime.UtcNow < _showBarsUntil || IsShellFlyout(foreground);
+
+        bool shouldHide = _config.HideInFullscreen && !forceShow
             && (Native.IsFullscreenWindow(foreground, self) || Native.HasFullscreenWindowOnMonitorOf(self));
         if (shouldHide != _hiddenForFullscreen)
         {
             _hiddenForFullscreen = shouldHide;
-            Native.ShowWindow(self, shouldHide ? Native.SW_HIDE : Native.SW_SHOWNOACTIVATE);
+            if (shouldHide) Native.ShowWindow(self, Native.SW_HIDE);
+            else Native.ShowTopmost(self);
         }
 
         // Chaque barre secondaire se masque seulement si le plein écran est sur son écran
@@ -2090,13 +2096,62 @@ public partial class MainWindow : Window
             IntPtr handle = bar.Handle;
             if (handle == IntPtr.Zero) continue;
 
-            bool hide = _config.HideInFullscreen
+            bool hide = _config.HideInFullscreen && !forceShow
                 && (Native.IsFullscreenWindow(foreground, handle) || Native.HasFullscreenWindowOnMonitorOf(handle));
             if (hide == bar.HiddenForFullscreen) continue;
 
             bar.HiddenForFullscreen = hide;
-            Native.ShowWindow(handle, hide ? Native.SW_HIDE : Native.SW_SHOWNOACTIVATE);
+            if (hide) Native.ShowWindow(handle, Native.SW_HIDE);
+            else Native.ShowTopmost(handle);
         }
+    }
+
+    private DateTime _showBarsUntil = DateTime.MinValue;
+    private bool _winKeyWasDown;
+    private IntPtr _flyoutWindow;
+    private bool _flyoutResult;
+
+    // Vérifie la touche Windows 10 fois par seconde : à l'appui, les barres réapparaissent 4 secondes
+    private void StartWinKeyWatcher()
+    {
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        timer.Tick += (_, _) =>
+        {
+            if (!_config.HideInFullscreen) return;
+
+            bool down = (Native.GetAsyncKeyState(0x5B) & 0x8000) != 0     // Windows gauche
+                     || (Native.GetAsyncKeyState(0x5C) & 0x8000) != 0;    // Windows droite
+            if (down && !_winKeyWasDown)
+            {
+                _showBarsUntil = DateTime.UtcNow.AddSeconds(4);
+                UpdateFullscreenState();
+            }
+            _winKeyWasDown = down;
+        };
+        timer.Start();
+    }
+
+    // Vrai si la fenêtre au premier plan est le menu Démarrer, la recherche ou un panneau Windows
+    private bool IsShellFlyout(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero) return false;
+        if (hwnd == _flyoutWindow) return _flyoutResult;
+
+        bool result = false;
+        try
+        {
+            Native.GetWindowThreadProcessId(hwnd, out uint pid);
+            string name = System.Diagnostics.Process.GetProcessById((int)pid).ProcessName;
+            result = name is "StartMenuExperienceHost" or "SearchHost" or "SearchApp" or "ShellExperienceHost";
+        }
+        catch
+        {
+            // processus disparu : on considère que ce n'est pas le menu Démarrer
+        }
+
+        _flyoutWindow = hwnd;
+        _flyoutResult = result;
+        return result;
     }
 
     private string _fullscreenLogKey = "";
@@ -2539,6 +2594,7 @@ public partial class MainWindow : Window
         timer.Start();
 
         StartBadgeWatcher();
+        StartWinKeyWatcher();
     }
 
     private void RefreshTaskbar()
