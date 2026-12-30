@@ -1,38 +1,76 @@
 <p align="center">
-  <img src="BarShift.ico" width="96" alt="BarShift">
+  <img src="docs/img/logo-card.png" width="300" alt="BarShift">
 </p>
 
-<h1 align="center">BarShift</h1>
+<p align="center"><b>Une barre des tâches Windows pour chaque moment : travail, jeux, code.</b></p>
 
-<p align="center">Une barre des tâches Windows simple et rapide, avec aperçu des fenêtres et prise en charge de plusieurs écrans.</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/prix-gratuit-brightgreen" alt="Gratuit">
+  <a href="https://github.com/TristanCremault/BarShift/releases/latest"><img src="https://img.shields.io/github/v/release/TristanCremault/BarShift?label=version&color=3b82f6" alt="Dernière version"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-4cc2ff" alt="Windows 10 et 11">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-green" alt="Licence MIT"></a>
+</p>
 
-## Fonctionnalités
+<p align="center">
+  <a href="https://github.com/TristanCremault/BarShift/releases/latest/download/BarShift-Setup.exe"><b>⬇ Télécharger</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://tristancremault.github.io/BarShift/"><b>🌐 Site web</b></a>
+</p>
 
-- **Barres personnalisables** : plusieurs profils d'applications (Général, Jeux, Code, Pro…), changement rapide par raccourci clavier
-- **Aperçu des fenêtres au survol** : miniatures en direct, clic sur une miniature pour aller à la fenêtre
-- **Plusieurs écrans** : une barre sur chaque écran, avec aperçu sur chacune
-- **Plein écran** : la barre se cache sur l'écran où une vidéo ou un jeu est en plein écran
-- **Remplace la barre Windows** (optionnel) : masque la barre des tâches d'origine
-- Éléments au choix : bouton Démarrer, recherche, vue des tâches, Wi-Fi, volume, batterie, heure, afficher le bureau
+### Professionnel
 
-## Installation
+<img src="docs/img/pro.jpg" width="900" alt="BarShift, profil Professionnel">
 
-Télécharge `BarShift-Setup.exe` dans l'onglet **Releases** et lance-le. Windows 10/11 64 bits.
+### Jeux
 
-Pour revenir à la barre Windows d'origine : décoche l'option dans les paramètres, ou lance `BarShift.exe --restore-taskbar`.
+<img src="docs/img/jeux.jpg" width="900" alt="BarShift, profil Jeux">
 
-### Windows affiche « Windows a protégé votre ordinateur » ?
+### Code
 
-C'est normal : le filtre SmartScreen de Windows prévient pour tous les programmes récents qui ne sont pas signés par un certificat payant. BarShift est open source, tu peux lire tout le code dans ce dépôt.
+<img src="docs/img/code.jpg" width="900" alt="BarShift, profil Code">
 
-Pour continuer l'installation :
+## ⚙️ Paramètres
+
+<p><img src="docs/img/parametres.jpg" width="440" alt="Paramètres de BarShift"> <img src="docs/img/applications.jpg" width="440" alt="Choix des applications"></p>
+
+## ✨ Fonctionnalités
+
+| | |
+|---|---|
+| 🎨 **Profils** | Une barre par activité, avec ses applications, sa couleur et son raccourci |
+| 🪟 **Aperçu au survol** | Miniatures en direct, clic pour aller à la fenêtre |
+| 🖥️ **Plusieurs écrans** | Une barre sur chaque écran |
+| 🎮 **Plein écran** | La barre se cache pendant un jeu ou une vidéo (option) |
+| 🌐 **Profils de navigateur** | Clic droit sur Chrome, Edge ou Brave |
+| 🔁 **Remplace la barre Windows** | Masque la barre d'origine, avec les éléments de ton choix |
+
+## ⌨️ Raccourcis par défaut
+
+| Raccourci | Action |
+|---|---|
+| `Ctrl+Alt+1` … `9` | Aller à la barre 1 à 9 |
+| `Ctrl+Alt+N` | Barre suivante |
+| `Ctrl+Alt+P` | Barre précédente |
+
+## 📦 Installation
+
+Télécharge [`BarShift-Setup.exe`](https://github.com/TristanCremault/BarShift/releases/latest/download/BarShift-Setup.exe) et lance-le (Windows 10/11, 64 bits).
+
+Pour simplement fermer BarShift, clique sur la barre puis appuie sur `Échap`. Pour l'enlever, désinstalle l'application.
+
+<details>
+<summary><b>Windows affiche « Windows a protégé votre ordinateur » ?</b></summary>
+
+Le filtre SmartScreen affiche ce message pour les programmes récents qui ne sont pas signés par un certificat payant. Le code est public dans ce dépôt.
 
 1. Clique sur **Informations complémentaires**
 2. Clique sur **Exécuter quand même**
 
-Si ton antivirus met le fichier en quarantaine, c'est un faux positif : BarShift masque la barre des tâches et surveille les fenêtres, ce qui ressemble au comportement de certains logiciels malveillants. Tu peux aussi compiler BarShift toi-même (voir plus bas).
+Si ton antivirus met le fichier en quarantaine, il s'agit d'un faux positif : BarShift masque la barre des tâches et surveille les fenêtres, ce qui ressemble au comportement de certains logiciels malveillants. Tu peux aussi compiler BarShift toi-même.
+</details>
 
-## Compiler soi-même
+<details>
+<summary><b>Compiler soi-même</b></summary>
 
 Il faut le [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
 
@@ -41,11 +79,14 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 ```
 
 L'installeur se fabrique ensuite avec [Inno Setup](https://jrsoftware.org/isdl.php) en ouvrant `installer/BarShift.iss`.
+</details>
 
-## Licence
+## 🔒 Confidentialité
 
-BarShift est publié sous licence [MIT](LICENSE).
+BarShift ne collecte aucune donnée personnelle et n'envoie rien sur Internet. Les réglages restent dans `%APPDATA%\BarShift`.
 
-## Confidentialité
+## 📄 Licence
 
-BarShift ne collecte aucune donnée personnelle et n'envoie rien sur Internet. Ses réglages (profils, applications épinglées, raccourcis) restent sur ton ordinateur, dans `%APPDATA%\BarShift`.
+BarShift est gratuit et open source, sous licence [MIT](LICENSE).
+
+Un projet de Tristan Cremault.

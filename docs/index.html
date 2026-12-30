@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BarShift : ta barre des tâches, par profils</title>
+<meta name="description" content="BarShift : une barre des tâches Windows simple et rapide, avec des profils, l'aperçu des fenêtres et plusieurs écrans.">
+<meta name="theme-color" content="#08080e">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#08080e;--panel:#14141c;--line:#262633;--fg:#ecebf2;--muted:#9a9aa8;--a:#3b82f6;--b:#4cc2ff;--grad:linear-gradient(135deg,var(--a),var(--b))}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:'Outfit',system-ui,sans-serif;line-height:1.55;font-size:18px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--b);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.brand{display:flex;gap:12px;align-items:center;text-decoration:none;font-weight:600;font-size:24px}
+.brand img{width:38px;height:38px}
+.brand b{color:var(--b)}
+nav{display:flex;gap:22px;font-size:16px;color:var(--muted)}
+nav a{text-decoration:none}nav a:hover{color:var(--fg)}
+.hero{padding:44px 0 28px;text-align:center}
+h1{font-size:clamp(40px,6vw,70px);line-height:1.03;letter-spacing:-.03em;font-weight:600}
+.lead{color:var(--muted);font-size:20px;max-width:46ch;margin:20px auto 0}
+.cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;padding:14px 22px;border-radius:14px;border:1px solid var(--line);background:var(--panel);text-decoration:none;font-weight:500}
+.btn.main{background:var(--grad);border-color:transparent;color:#05101f}
+.btn:hover{filter:brightness(1.12)}
+.sub{margin-top:14px;font-size:15px;color:var(--muted)}
+
+/* démo */
+.logo{width:min(300px,70%);height:auto}
+.free{display:table;margin:14px auto 18px;border:1px solid var(--b);color:var(--b);border-radius:999px;padding:3px 16px;font-size:15px;font-weight:500}
+.tabs{display:flex;justify-content:center;gap:10px;margin:26px 0 16px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:16px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 20px;cursor:pointer}
+.tabs button[aria-pressed=true]{color:var(--fg);border-color:var(--b)}
+.screen{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:18px;box-shadow:0 40px 80px -30px #000}
+.zoom{margin-top:12px;height:64px;border-radius:12px;border:1px solid var(--line);background-size:auto 1152px;background-position:center bottom;display:none}
+.note{font-size:14px;color:var(--muted);text-align:center;margin-top:12px}
+
+section{padding:76px 0;border-top:1px solid var(--line);margin-top:56px}
+section+section{margin-top:0}
+h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.025em;line-height:1.1;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:38px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
+.card h3{font-size:21px;font-weight:600}.card p{color:var(--muted);font-size:16px;margin-top:8px}
+kbd{font:inherit;font-size:14px;background:#ffffff14;border:1px solid var(--line);border-radius:6px;padding:1px 8px;color:var(--fg)}
+.dl{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;margin-top:34px;padding:26px 0;border-block:1px solid var(--line)}
+.dl p{color:var(--muted);font-size:16px}
+details{margin-top:24px;color:var(--muted);font-size:16px;max-width:68ch}
+summary{cursor:pointer;color:var(--fg);font-weight:500}
+details p,details ol{margin-top:10px}details ol{padding-left:20px}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:38px}.shots img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:14px}figcaption{color:var(--muted);font-size:16px;margin-top:10px}
+.screen,.shots img{cursor:zoom-in}
+dialog{margin:auto;border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh;overflow:visible}
+dialog::backdrop{background:#000000e0}
+dialog img{display:block;max-width:96vw;max-height:94vh;border-radius:12px;cursor:zoom-out}
+dialog button{position:fixed;top:14px;right:16px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--fg);font-size:24px;cursor:pointer}
+.btn.soon,.btn.soon:hover{font:inherit;font-weight:500;color:var(--muted);border-style:dashed;cursor:default;filter:none}
+footer{padding:40px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:15px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media(max-width:860px){h1 br{display:none}.grid,.shots{grid-template-columns:1fr}nav{display:none}.zoom{display:block}section{padding:56px 0;margin-top:40px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./"><img src="img/icon.png" alt=""><span>Bar<b>Shift</b></span></a>
+    <nav><a href="#fonctions">Fonctionnalités</a><a href="#parametres">Paramètres</a><a href="#telecharger">Télécharger</a><a href="https://github.com/TristanCremault/BarShift">GitHub</a></nav>
+  </header>
+
+  <div class="hero">
+    <img class="logo" src="img/logo.png" alt="Logo BarShift">
+    <p class="free">100 % gratuit</p>
+    <h1>Une barre des tâches <br>pour chaque moment.</h1>
+    <p class="lead">Travail, jeux, code : chaque profil a ses applications et sa couleur. Change de barre avec un raccourci clavier.</p>
+    <div class="cta">
+      <a class="btn main" href="https://github.com/TristanCremault/BarShift/releases/latest/download/BarShift-Setup.exe">Télécharger pour Windows</a>
+      <button type="button" class="btn soon" disabled>Télécharger pour Linux (bientôt ?)</button>
+    </div>
+    <p class="sub">Gratuit et open source. Windows 10/11 64 bits.</p>
+  </div>
+
+  <div class="tabs" role="group" aria-label="Choisir un profil">
+    <button data-p="0" aria-pressed="true">Professionnel</button>
+    <button data-p="1" aria-pressed="false">Jeux</button>
+    <button data-p="2" aria-pressed="false">Code</button>
+  </div>
+  <img class="screen" id="screen" src="img/pro.jpg" width="1600" height="900" alt="BarShift, profil Professionnel">
+  <div class="zoom" id="zoom" aria-hidden="true"></div>
+  <p class="note">Captures réelles : clique sur un profil pour voir la barre changer.</p>
+
+  <section id="fonctions">
+    <h2>Simple, rapide, à ta façon.</h2>
+    <div class="grid">
+      <div class="card"><h3>Des profils</h3><p>Autant de barres que tu veux, chacune avec ses applications, sa couleur et son raccourci, comme <kbd>Ctrl+Alt+1</kbd>.</p></div>
+      <div class="card"><h3>Aperçu des fenêtres</h3><p>Survole une application pour voir ses fenêtres en direct, puis clique sur la miniature voulue.</p></div>
+      <div class="card"><h3>Plusieurs écrans</h3><p>Une barre sur chaque écran, avec l'aperçu des fenêtres sur chacune.</p></div>
+      <div class="card"><h3>Plein écran</h3><p>La barre peut se cacher pendant un jeu ou une vidéo. La touche Windows la fait revenir quelques secondes.</p></div>
+      <div class="card"><h3>Profils de navigateur</h3><p>Clic droit sur Chrome, Edge ou Brave pour ouvrir directement le profil voulu.</p></div>
+      <div class="card"><h3>Remplace Windows</h3><p>BarShift masque la barre d'origine. Tu choisis les éléments affichés : Démarrer, Wi-Fi, volume, heure…</p></div>
+    </div>
+  </section>
+
+  <section id="parametres">
+    <h2>Règle tout à ton goût.</h2>
+    <div class="shots">
+      <figure><img src="img/parametres.jpg" width="984" height="850" loading="lazy" alt="Paramètres de BarShift : liste des barres, applications, couleur et raccourcis"><figcaption>Crée tes barres, choisis leur couleur, leurs raccourcis et les éléments Windows affichés.</figcaption></figure>
+      <figure><img src="img/applications.jpg" width="984" height="850" loading="lazy" alt="Fenêtre de choix des applications installées, avec recherche"><figcaption>Ajoute tes applications en les cherchant dans la liste de celles installées.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="telecharger">
+    <h2>Installe BarShift.</h2>
+    <div class="dl">
+      <p>Installateur pour Windows 10 et 11 (64 bits).<br>Tes réglages restent sur ton ordinateur, rien n'est envoyé sur Internet.</p>
+      <a class="btn main" href="https://github.com/TristanCremault/BarShift/releases/latest/download/BarShift-Setup.exe">Télécharger BarShift</a>
+    </div>
+    <details>
+      <summary>Windows affiche « Windows a protégé votre ordinateur » ?</summary>
+      <p>Le filtre SmartScreen affiche ce message parce que le programme n'est pas signé par un certificat payant. Le code est public, tu peux le lire ou compiler toi-même.</p>
+      <ol><li>Clique sur « Informations complémentaires ».</li><li>Clique sur « Exécuter quand même ».</li></ol>
+    </details>
+    <details>
+      <summary>Fermer ou désinstaller BarShift</summary>
+      <p>Pour simplement fermer BarShift, clique sur la barre puis appuie sur <kbd>Échap</kbd>. Pour l'enlever, désinstalle l'application.</p>
+    </details>
+  </section>
+
+  <footer><span>BarShift, un projet de Tristan Cremault. Gratuit et open source.</span><span><a href="https://tristancremault.github.io/Noteo/">Découvre aussi Noteo</a> · Licence MIT</span></footer>
+</div>
+<dialog id="lb" aria-label="Image agrandie"><button type="button" aria-label="Fermer">×</button><img id="lbimg" alt=""></dialog>
+<script>
+var P=[['pro','Professionnel'],['jeux','Jeux'],['code','Code']];
+P.forEach(function(p){new Image().src='img/'+p[0]+'.jpg'});
+function pick(i){
+  var img=document.getElementById('screen');
+  img.src='img/'+P[i][0]+'.jpg';img.alt='BarShift, profil '+P[i][1];
+  document.getElementById('zoom').style.backgroundImage='url(img/'+P[i][0]+'.jpg)';
+  document.querySelectorAll('.tabs button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.p==i)});
+}
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){pick(+b.dataset.p)}});
+addEventListener('keydown',function(e){if(e.ctrlKey&&e.altKey&&/^Digit[123]$/.test(e.code)){e.preventDefault();pick(+e.code.slice(5)-1)}});
+pick(0);
+var lb=document.getElementById('lb'),big=document.getElementById('lbimg');
+document.querySelectorAll('.screen,.shots img').forEach(function(i){
+  i.tabIndex=0;i.setAttribute('role','button');
+  function open(){big.src=i.getAttribute('src');big.alt=i.alt;lb.showModal()}
+  i.onclick=open;
+  i.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
+});
+lb.onclick=function(){lb.close()};
+</script>
+</body>
+</html>
